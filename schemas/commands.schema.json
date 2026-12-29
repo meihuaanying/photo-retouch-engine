@@ -1,0 +1,1675 @@
+{
+  "commands": {
+    "batch.approve": {
+      "description": "用户明确选定后调用，校验交付凭证与全部哈希绑定，写入选定方案与 approval_token",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_dir": {
+            "minLength": 1,
+            "title": "Batch Dir",
+            "type": "string"
+          },
+          "scheme_id": {
+            "title": "Scheme Id",
+            "type": "string"
+          },
+          "snow_scheme_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snow Scheme Id"
+          },
+          "user_confirmation": {
+            "title": "User Confirmation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batch_dir",
+          "scheme_id",
+          "user_confirmation"
+        ],
+        "title": "BatchApproveReq",
+        "type": "object"
+      },
+      "mutates_project": false,
+      "requires_state_token_mcp": false
+    },
+    "batch.cancel": {
+      "description": "写 CANCEL.requested 标志，正在运行的批量任务在安全阶段边界停止",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_dir": {
+            "minLength": 1,
+            "title": "Batch Dir",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batch_dir"
+        ],
+        "title": "BatchCancelReq",
+        "type": "object"
+      },
+      "mutates_project": false,
+      "requires_state_token_mcp": false
+    },
+    "batch.deliver_previews": {
+      "description": "外部 AI 真实发预览给用户后记录交付凭证（绑定 manifest/proposals 哈希）",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_dir": {
+            "minLength": 1,
+            "title": "Batch Dir",
+            "type": "string"
+          },
+          "confirmation": {
+            "title": "Confirmation",
+            "type": "string"
+          },
+          "delivery_channel": {
+            "default": "external_agent",
+            "title": "Delivery Channel",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batch_dir",
+          "confirmation"
+        ],
+        "title": "BatchDeliverPreviewsReq",
+        "type": "object"
+      },
+      "mutates_project": false,
+      "requires_state_token_mcp": false
+    },
+    "batch.finalize": {
+      "description": "批准后全尺寸批量导出（resume/only/out_dir/output_format），逐张 EXIF 核验与雪花审计",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_dir": {
+            "minLength": 1,
+            "title": "Batch Dir",
+            "type": "string"
+          },
+          "export_max_side": {
+            "anyOf": [
+              {
+                "maximum": 30000,
+                "minimum": 64,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "导出长边像素上限；缺省 = 按 EXIF 转正后的原图全分辨率",
+            "title": "Export Max Side"
+          },
+          "only": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Only"
+          },
+          "out_dir": {
+            "default": "final",
+            "title": "Out Dir",
+            "type": "string"
+          },
+          "output_format": {
+            "default": "jpg",
+            "enum": [
+              "jpg",
+              "tiff"
+            ],
+            "title": "Output Format",
+            "type": "string"
+          },
+          "resume": {
+            "default": false,
+            "title": "Resume",
+            "type": "boolean"
+          },
+          "snow_scheme_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Snow Scheme Id"
+          }
+        },
+        "required": [
+          "batch_dir"
+        ],
+        "title": "BatchFinalizeReq",
+        "type": "object"
+      },
+      "mutates_project": false,
+      "requires_state_token_mcp": false
+    },
+    "batch.propose": {
+      "description": "批量提案：2-4 套方案真实渲染预览、质量门与 CIEDE2000 区分度门禁、staging 原子替换、生成方案总览",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_dir": {
+            "minLength": 1,
+            "title": "Batch Dir",
+            "type": "string"
+          },
+          "image_paths": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Image Paths"
+          },
+          "input_dir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Input Dir"
+          },
+          "max_working_side": {
+            "default": 1600,
+            "maximum": 30000,
+            "minimum": 64,
+            "title": "Max Working Side",
+            "type": "integer"
+          },
+          "preview_max_side": {
+            "anyOf": [
+              {
+                "maximum": 30000,
+                "minimum": 64,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Preview Max Side"
+          },
+          "representative_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Representative Ids"
+          },
+          "scene_map": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "enum": [
+                    "indoor",
+                    "outdoor",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Scene Map"
+          },
+          "schemes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "maxItems": 4,
+            "minItems": 2,
+            "title": "Schemes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "batch_dir",
+          "schemes"
+        ],
+        "title": "BatchProposeReq",
+        "type": "object"
+      },
+      "mutates_project": false,
+      "requires_state_token_mcp": false
+    },
+    "batch.status": {
+      "description": "读取批量任务状态、交付/审批摘要（不输出明文 token）、进度与报告路径",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_dir": {
+            "minLength": 1,
+            "title": "Batch Dir",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batch_dir"
+        ],
+        "title": "BatchStatusReq",
+        "type": "object"
+      },
+      "mutates_project": false,
+      "requires_state_token_mcp": false
+    },
+    "color.apply": {
+      "description": "应用/合并 global + HSL + split_tone + regions 调色参数（绝对值为默认，grade_delta/regions_delta 为增量），入栈并返回预览与指标",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_state_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected State Token"
+          },
+          "grade": {
+            "additionalProperties": true,
+            "title": "Grade",
+            "type": "object"
+          },
+          "grade_delta": {
+            "additionalProperties": true,
+            "title": "Grade Delta",
+            "type": "object"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "max_side": {
+            "anyOf": [
+              {
+                "maximum": 30000,
+                "minimum": 64,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max Side"
+          },
+          "mode": {
+            "default": "merge",
+            "enum": [
+              "merge",
+              "replace"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "override_quality_gate": {
+            "default": false,
+            "title": "Override Quality Gate",
+            "type": "boolean"
+          },
+          "preset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Preset Id"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "regions": {
+            "additionalProperties": true,
+            "title": "Regions",
+            "type": "object"
+          },
+          "regions_delta": {
+            "additionalProperties": true,
+            "title": "Regions Delta",
+            "type": "object"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Strength"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "title": "ColorApplyReq",
+        "type": "object"
+      },
+      "mutates_project": true,
+      "requires_state_token_mcp": true
+    },
+    "color.grade": {
+      "description": "只试算不入栈的调色（不改 state_token / state.json）",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "grade": {
+            "additionalProperties": true,
+            "title": "Grade",
+            "type": "object"
+          },
+          "grade_delta": {
+            "additionalProperties": true,
+            "title": "Grade Delta",
+            "type": "object"
+          },
+          "max_side": {
+            "anyOf": [
+              {
+                "maximum": 30000,
+                "minimum": 64,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max Side"
+          },
+          "mode": {
+            "default": "merge",
+            "enum": [
+              "merge",
+              "replace"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "override_quality_gate": {
+            "default": false,
+            "title": "Override Quality Gate",
+            "type": "boolean"
+          },
+          "preset_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Preset Id"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "regions": {
+            "additionalProperties": true,
+            "title": "Regions",
+            "type": "object"
+          },
+          "regions_delta": {
+            "additionalProperties": true,
+            "title": "Regions Delta",
+            "type": "object"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Strength"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "title": "ColorGradeReq",
+        "type": "object"
+      },
+      "mutates_project": false,
+      "requires_state_token_mcp": false
+    },
+    "editstack.branch": {
+      "description": "分支管理 action=create|switch|list|delete（list 为只读）",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "create",
+              "switch",
+              "list",
+              "delete"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "expected_state_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected State Token"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Name"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "action"
+        ],
+        "title": "EditstackBranchReq",
+        "type": "object"
+      },
+      "mutates_project": true,
+      "requires_state_token_mcp": false
+    },
+    "editstack.get": {
+      "description": "读取 EditStack 完整状态（project.get 的栈快捷入口）",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "title": "EditstackGetReq",
+        "type": "object"
+      },
+      "mutates_project": false,
+      "requires_state_token_mcp": false
+    },
+    "editstack.redo": {
+      "description": "前进 steps 步并返回新预览与最新 state_token",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_state_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected State Token"
+          },
+          "max_side": {
+            "anyOf": [
+              {
+                "maximum": 30000,
+                "minimum": 64,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max Side"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "steps": {
+            "default": 1,
+            "maximum": 1000,
+            "minimum": 1,
+            "title": "Steps",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "title": "EditstackRedoReq",
+        "type": "object"
+      },
+      "mutates_project": true,
+      "requires_state_token_mcp": true
+    },
+    "editstack.reset": {
+      "description": "confirm=true 清空当前分支 EditStack",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm": {
+            "default": false,
+            "title": "Confirm",
+            "type": "boolean"
+          },
+          "expected_state_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected State Token"
+          },
+          "max_side": {
+            "anyOf": [
+              {
+                "maximum": 30000,
+                "minimum": 64,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max Side"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "title": "EditstackResetReq",
+        "type": "object"
+      },
+      "mutates_project": true,
+      "requires_state_token_mcp": true
+    },
+    "editstack.set_strength": {
+      "description": "设置某 op 的浓淡 strength（0-1，越界夹紧并记入 clamped）",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_state_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected State Token"
+          },
+          "max_side": {
+            "anyOf": [
+              {
+                "maximum": 30000,
+                "minimum": 64,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max Side"
+          },
+          "op_id": {
+            "title": "Op Id",
+            "type": "string"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "strength": {
+            "title": "Strength",
+            "type": "number"
+          }
+        },
+        "required": [
+          "project_id",
+          "op_id",
+          "strength"
+        ],
+        "title": "EditstackSetStrengthReq",
+        "type": "object"
+      },
+      "mutates_project": true,
+      "requires_state_token_mcp": true
+    },
+    "editstack.toggle": {
+      "description": "启用/禁用某 op 并重渲预览",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "expected_state_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected State Token"
+          },
+          "max_side": {
+            "anyOf": [
+              {
+                "maximum": 30000,
+                "minimum": 64,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max Side"
+          },
+          "op_id": {
+            "title": "Op Id",
+            "type": "string"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "op_id",
+          "enabled"
+        ],
+        "title": "EditstackToggleReq",
+        "type": "object"
+      },
+      "mutates_project": true,
+      "requires_state_token_mcp": true
+    },
+    "editstack.undo": {
+      "description": "后退 steps 步并返回新预览与最新 state_token",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_state_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected State Token"
+          },
+          "max_side": {
+            "anyOf": [
+              {
+                "maximum": 30000,
+                "minimum": 64,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max Side"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "steps": {
+            "default": 1,
+            "maximum": 1000,
+            "minimum": 1,
+            "title": "Steps",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "title": "EditstackUndoReq",
+        "type": "object"
+      },
+      "mutates_project": true,
+      "requires_state_token_mcp": true
+    },
+    "engine.health": {
+      "description": "引擎健康检查：版本、外部模块加载状态、P5 安装状态、ExifTool 版本、darktable 存在性、模型目录就绪与活跃项目/busy 列表（deep=true 才跑 doctor 模型哈希自检）",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "deep": {
+            "default": false,
+            "title": "Deep",
+            "type": "boolean"
+          }
+        },
+        "title": "EngineHealthReq",
+        "type": "object"
+      },
+      "mutates_project": false,
+      "requires_state_token_mcp": false
+    },
+    "export.image": {
+      "description": "全尺寸导出单图到安全输出目录（JPG 质量 95 / TIFF），preserve_metadata + 独立复核",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_state_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected State Token"
+          },
+          "export_max_side": {
+            "anyOf": [
+              {
+                "maximum": 30000,
+                "minimum": 64,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "导出长边像素上限；缺省 = 按 EXIF 转正后的原图全分辨率（不平缩放）",
+            "title": "Export Max Side"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Filename"
+          },
+          "metadata_source_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "可选覆盖：本次导出的 EXIF/ICC/GPS 供体路径；缺省沿用 project.open 记录或 source_path。",
+            "title": "Metadata Source Path"
+          },
+          "out_dir": {
+            "minLength": 1,
+            "title": "Out Dir",
+            "type": "string"
+          },
+          "output_format": {
+            "default": "jpg",
+            "enum": [
+              "jpg",
+              "tiff"
+            ],
+            "title": "Output Format",
+            "type": "string"
+          },
+          "overwrite": {
+            "default": false,
+            "title": "Overwrite",
+            "type": "boolean"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "out_dir"
+        ],
+        "title": "ExportImageReq",
+        "type": "object"
+      },
+      "mutates_project": false,
+      "requires_state_token_mcp": false
+    },
+    "image.analyze": {
+      "description": "返回曝光/直方图/肤色 Lab/人脸框等客观指标与纯规则建议",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "use_current_stack": {
+            "default": true,
+            "title": "Use Current Stack",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "title": "ImageAnalyzeReq",
+        "type": "object"
+      },
+      "mutates_project": false,
+      "requires_state_token_mcp": false
+    },
+    "object.apply_cleanup": {
+      "description": "将已批准的清理蒙版通过 Big-LaMa 入 EditStack 并返回预览；trial=true 仅试算不入栈",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "cleanup_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cleanup Ids"
+          },
+          "expected_state_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected State Token"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "max_side": {
+            "anyOf": [
+              {
+                "maximum": 30000,
+                "minimum": 64,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max Side"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "strength": {
+            "default": 1.0,
+            "title": "Strength",
+            "type": "number"
+          },
+          "trial": {
+            "default": false,
+            "title": "Trial",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "title": "ObjectApplyCleanupReq",
+        "type": "object"
+      },
+      "mutates_project": true,
+      "requires_state_token_mcp": true
+    },
+    "object.approve_masks": {
+      "description": "外部 AI 看图确认后把指定 cleanup_ids 标为 approved=True（或 False 撤销）",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "approved": {
+            "default": true,
+            "title": "Approved",
+            "type": "boolean"
+          },
+          "cleanup_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cleanup Ids",
+            "type": "array"
+          },
+          "expected_state_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected State Token"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "cleanup_ids"
+        ],
+        "title": "ObjectApproveMasksReq",
+        "type": "object"
+      },
+      "mutates_project": true,
+      "requires_state_token_mcp": true
+    },
+    "object.prepare_masks": {
+      "description": "根据 boxes_norm / polygons_norm / mask_path 生成清理候选蒙版与半透明叠加确认图",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "boxes_norm": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Boxes Norm"
+          },
+          "dilate_px": {
+            "anyOf": [
+              {
+                "maximum": 128,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "栅格化后膨胀的像素半径；缺省时仅 polygons_norm/mask_path 自动膨胀，boxes 依赖 expand_ratio",
+            "title": "Dilate Px"
+          },
+          "expand_ratio": {
+            "default": 0.08,
+            "description": "按 box 宽/高的比例向四周外扩（默认 0.08，给 LaMa 留边界余量）；0 表示不外扩",
+            "maximum": 0.5,
+            "minimum": 0.0,
+            "title": "Expand Ratio",
+            "type": "number"
+          },
+          "expected_state_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected State Token"
+          },
+          "feather": {
+            "default": 0.0,
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Feather",
+            "type": "number"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "mask_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Mask Path"
+          },
+          "polygons_norm": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "type": "array"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Polygons Norm"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "title": "ObjectPrepareMasksReq",
+        "type": "object"
+      },
+      "mutates_project": true,
+      "requires_state_token_mcp": true
+    },
+    "portrait.retouch": {
+      "description": "官方磨皮匀肤 + 白名单 P5 自然曲线轮廓修容，推入/更新 retouch 层并返回 P5 门指标",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "contour_preset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Contour Preset"
+          },
+          "expected_state_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected State Token"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "max_side": {
+            "anyOf": [
+              {
+                "maximum": 30000,
+                "minimum": 64,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max Side"
+          },
+          "mode": {
+            "default": "replace",
+            "enum": [
+              "replace",
+              "push"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "strength": {
+            "default": 1.0,
+            "title": "Strength",
+            "type": "number"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "title": "PortraitRetouchReq",
+        "type": "object"
+      },
+      "mutates_project": true,
+      "requires_state_token_mcp": true
+    },
+    "presets.list": {
+      "description": "列出内置风格配方（id/name/description/base_preset/recommended_scene 等）",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "PresetsListReq",
+        "type": "object"
+      },
+      "mutates_project": false,
+      "requires_state_token_mcp": false
+    },
+    "project.close": {
+      "description": "从内存缓存移除项目（磁盘保留）；delete_files=true 需 confirm=true 且目录不受保护才删除",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm": {
+            "default": false,
+            "title": "Confirm",
+            "type": "boolean"
+          },
+          "delete_files": {
+            "default": false,
+            "title": "Delete Files",
+            "type": "boolean"
+          },
+          "expected_state_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected State Token"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "title": "ProjectCloseReq",
+        "type": "object"
+      },
+      "mutates_project": true,
+      "requires_state_token_mcp": true
+    },
+    "project.get": {
+      "description": "获取项目完整状态、EditStack、scene、蒙版列表、state_token、revision",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "title": "ProjectGetReq",
+        "type": "object"
+      },
+      "mutates_project": false,
+      "requires_state_token_mcp": false
+    },
+    "project.list": {
+      "description": "列出当前引擎项目根下已持久化项目摘要",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "ProjectListReq",
+        "type": "object"
+      },
+      "mutates_project": false,
+      "requires_state_token_mcp": false
+    },
+    "project.open": {
+      "description": "打开一张本地图片创建非破坏项目；解码生成工作缓存与首图预览",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "max_working_side": {
+            "default": 6000,
+            "maximum": 30000,
+            "minimum": 64,
+            "title": "Max Working Side",
+            "type": "integer"
+          },
+          "metadata_source_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "可选只读元数据供体（原始 RAW/原图）。画面像素来自 source_path；EXIF/ICC/GPS 从本路径迁移。",
+            "title": "Metadata Source Path"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Project Id"
+          },
+          "project_root": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Project Root"
+          },
+          "scene": {
+            "default": "unknown",
+            "enum": [
+              "indoor",
+              "outdoor",
+              "unknown"
+            ],
+            "title": "Scene",
+            "type": "string"
+          },
+          "source_path": {
+            "minLength": 1,
+            "title": "Source Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_path"
+        ],
+        "title": "ProjectOpenReq",
+        "type": "object"
+      },
+      "mutates_project": true,
+      "requires_state_token_mcp": false
+    },
+    "project.set_scene": {
+      "description": "外部 AI 看图后设置场景 indoor/outdoor/unknown 与判断依据 reason",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_state_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected State Token"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "reason": {
+            "default": "",
+            "title": "Reason",
+            "type": "string"
+          },
+          "scene": {
+            "enum": [
+              "indoor",
+              "outdoor",
+              "unknown"
+            ],
+            "title": "Scene",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "scene"
+        ],
+        "title": "ProjectSetSceneReq",
+        "type": "object"
+      },
+      "mutates_project": true,
+      "requires_state_token_mcp": true
+    },
+    "render.preview": {
+      "description": "按当前分支有效 EditStack 渲染最新预览（不改参数）",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "include_snow": {
+            "default": true,
+            "title": "Include Snow",
+            "type": "boolean"
+          },
+          "max_side": {
+            "anyOf": [
+              {
+                "maximum": 30000,
+                "minimum": 64,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max Side"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "title": "RenderPreviewReq",
+        "type": "object"
+      },
+      "mutates_project": false,
+      "requires_state_token_mcp": false
+    },
+    "schema.get": {
+      "description": "获取全部或指定命令的 JSON Schema、数值范围表、内置预设列表与 P5 候选预设白名单",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "command": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Command"
+          }
+        },
+        "title": "SchemaGetReq",
+        "type": "object"
+      },
+      "mutates_project": false,
+      "requires_state_token_mcp": false
+    },
+    "snow.apply": {
+      "description": "应用/更新 snow 层（场景硬门禁：indoor/unknown 强制跳过），返回预览与 snow_report",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_state_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected State Token"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "max_side": {
+            "anyOf": [
+              {
+                "maximum": 30000,
+                "minimum": 64,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max Side"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "snow": {
+            "additionalProperties": true,
+            "title": "Snow",
+            "type": "object"
+          },
+          "strength": {
+            "default": 1.0,
+            "title": "Strength",
+            "type": "number"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "title": "SnowApplyReq",
+        "type": "object"
+      },
+      "mutates_project": true,
+      "requires_state_token_mcp": true
+    }
+  },
+  "engine_version": "0.1.0",
+  "grade_ranges": {
+    "blacks": [
+      -100.0,
+      100.0
+    ],
+    "clarity": [
+      -100.0,
+      100.0
+    ],
+    "contrast": [
+      -100.0,
+      100.0
+    ],
+    "exposure": [
+      -3.0,
+      3.0
+    ],
+    "fade": [
+      0.0,
+      100.0
+    ],
+    "grain": [
+      0.0,
+      100.0
+    ],
+    "highlights": [
+      -100.0,
+      100.0
+    ],
+    "saturation": [
+      -100.0,
+      100.0
+    ],
+    "shadows": [
+      -100.0,
+      100.0
+    ],
+    "temperature": [
+      -100.0,
+      100.0
+    ],
+    "tint": [
+      -100.0,
+      100.0
+    ],
+    "vibrance": [
+      -100.0,
+      100.0
+    ],
+    "whites": [
+      -100.0,
+      100.0
+    ]
+  }
+}

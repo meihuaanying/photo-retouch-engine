@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "photo-engine"
+version = "0.1.0"
+description = "Headless AI-agent portrait retouch and color grading engine (daemon + thin CLI + MCP stdio server)"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+# NOTE: informational only. Do NOT run `pip install -e .` in this repo's .venv:
+# heavy runtimes (torch/mediapipe/cv2) are mounted read-only through
+# .venv/Lib/site-packages/zz_pgr_readonly_runtime.pth. See README.md.
+dependencies = [
+  "numpy",
+  "opencv-python",
+  "pillow",
+  "scipy",
+  "scikit-image",
+  "mediapipe",
+  "fastapi",
+  "uvicorn",
+  "pydantic>=2",
+  "psutil",
+  "pyyaml",
+  "httpx<0.28",
+  "jsonschema",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

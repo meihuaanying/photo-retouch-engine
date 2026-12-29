@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+runtime/
+projects/
+batch_jobs/
+scratch/
+tests/_artifacts/
+e2e_outputs/
+*.tmp
+*.bak
+*.egg-info/
+configs/local.yaml
+# Optional repo-local isolated Qt GUI runtime (never installed into .venv)
+.pyside6_lib/
+# Optional local camera RAW test samples (never commit real user photos)
+sample_raw/

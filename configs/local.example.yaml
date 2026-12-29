@@ -1,0 +1,19 @@
+# Optional local override. Copy to configs/local.yaml (gitignored) or point
+# PHOTO_ENGINE_LOCAL_CONFIG at any untracked YAML file with this shape.
+# It is deep-merged over configs/default.yaml.
+#
+# SECURITY FLOOR: engine.security.protected_directories is ADDITIVE ONLY.
+# default.yaml's protected_directories ALWAYS stay active; the local list and
+# PHOTO_ENGINE_PROTECTED_DIRECTORIES can only append extra directories.
+# Writing [] here or in the env var never removes a default guard.
+engine:
+  pgr_scripts_dir: '<path to photo-grade-retouch>/scripts'
+  p5_sources_dir: '<path to the P5 sources directory>'
+  skill_config_path: '<path to the local PhotoGradeRetouch config.json>'
+  security:
+    # Only append YOUR OWN extra protected directories here (never the default
+    # six, and never rely on this list to replace default.yaml).
+    protected_directories:
+      - '<extra directory you want to protect (append-only)>'
+      # Add more entries as needed; an empty list or a missing list is harmless.
+    # extra_protected_directories (if present) is merged in the same additive way.

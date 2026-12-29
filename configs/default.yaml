@@ -1,0 +1,41 @@
+engine:
+  version: "0.1.0"
+  host: "127.0.0.1"
+  port: 8765
+  # 外部只读源码目录（绝不修改、绝不写 .pyc）
+  pgr_scripts_dir: 'Z:/protected_examples/base_skill_dir/scripts'  # 默认占位路径（位于受保护目录内）；请用 PGR_SCRIPTS_DIR 或 configs/local.yaml 指向真实 photo-grade-retouch/scripts
+  p5_sources_dir: ''  # 仅旧版兼容包装器用到，原生 P6S 核心不需要
+  skill_config_path: ''  # 可选：含 darktable_cli / exiftool 路径的 JSON 配置文件路径
+  contour:
+    enabled: true
+    # Native in-repo P6S registry (4 built-in profiles) is always available with no
+    # external P5_SOURCES_DIR / PHOTO_ENGINE_LOCAL_CONFIG.  Add repo-local custom
+    # profiles under `profiles: {Name: {lat_pct: ..., smooth_amt: ...}}` if needed.
+    profiles: {}
+    use_speedup: true
+  pipeline:
+    preview_max_side: 1600
+    cpu_only_default: true              # 测试强制 CPU；正式可通过环境变量 PHOTO_CPU=0 且 cpu_only_default=false 启用 CUDA LaMa
+    cleanup_cache_format: "png"         # 固定工作分辨率无损缓存，确保重复预览像素一致
+  snow:
+    force_skip_scenes: ["indoor", "unknown"]   # 引擎硬门禁，不可通过参数关闭
+    defaults:
+      enabled: true
+      density: 0.85
+      wind_angle: 14.0
+      gust: 0.45
+      face_protect: 0.65
+      luma_adapt: 0.55
+      skip_scene: ["indoor", "unknown"]
+  security:
+    protected_directories:
+      # 公开版使用 6 个通用占位路径作为不可清空的默认保护底线；个人原片目录请在 gitignored configs/local.yaml
+      # 或环境变量 PHOTO_ENGINE_PROTECTED_DIRECTORIES 中追加（只增不减）。
+      - 'Z:/protected_examples/raw_library_a'
+      - 'Z:/protected_examples/raw_library_b'
+      - 'Z:/protected_examples/client_job_a'
+      - 'Z:/protected_examples/client_job_b'
+      - 'Z:/protected_examples/base_skill_dir'
+      - 'Z:/protected_examples/runtime_venv'
+mcp:
+  require_state_token_on_mcp: true
